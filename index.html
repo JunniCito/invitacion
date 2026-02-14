@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Para Ti, Mi Amor ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff3366;
+            --glass: rgba(255, 255, 255, 0.85);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Corazones flotantes de fondo */
+        .hearts-bg {
+            position: absolute; width: 100%; height: 100%;
+            overflow: hidden; z-index: 0; pointer-events: none;
+        }
+        .heart {
+            position: absolute; bottom: -50px;
+            font-size: 2rem; color: rgba(255, 255, 255, 0.4);
+            animation: float 6s linear infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Tarjeta central */
+        .card {
+            position: relative; z-index: 10;
+            width: 85%; max-width: 380px;
+            background: var(--glass);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px; border: 1px solid rgba(255,255,255,0.5);
+            padding: 40px 25px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem; color: var(--primary);
+            margin: 0; line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .info {
+            margin: 20px 0; padding: 15px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 15px;
+        }
+        .info p { margin: 8px 0; color: #444; font-size: 1.1rem; }
+        .info i { color: var(--primary); margin-right: 8px; }
+
+        /* Botones */
+        .btn-container {
+            position: relative; height: 150px; 
+            display: flex; flex-direction: column; gap: 15px; margin-top: 25px;
+        }
+        button {
+            border: none; padding: 16px; border-radius: 50px;
+            font-size: 1.2rem; font-weight: 700; cursor: pointer;
+            width: 100%; transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-si {
+            background: linear-gradient(45deg, #ff3366, #ff6b81);
+            color: white; z-index: 5;
+            animation: pulse 2s infinite;
+        }
+        .btn-no {
+            background: #dfe6e9; color: #636e72;
+            position: relative; /* Para moverse */
+        }
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="hearts-bg" id="hearts-container"></div>
+
+    <div class="card">
+        <h1>Mi Amor...</h1>
+        <p style="color: #666; font-size: 1.1rem;">Tengo una invitación especial</p>
+
+        <div class="info">
+            <p><i class="fas fa-calendar-day"></i> Mañana Sábado</p>
+            <p><i class="fas fa-clock"></i> 2:00 PM</p>
+            <p><i class="fas fa-map-marker-alt"></i> Lugar: Tú y Yo</p>
+        </div>
+
+        <p style="font-size: 1rem; color: #ff3366; font-weight: bold;">
+            ¿Aceptas pasar un San Valentín inolvidable?
+        </p>
+
+        <div class="btn-container">
+            <button class="btn-si" id="btn-si">¡Sí, Acepto! ❤️</button>
+            <button class="btn-no" id="btn-no">No quiero</button>
+        </div>
+    </div>
+
+    <script>
+        // === TUS LLAVES ===
+        const PUBLIC_KEY = 'sGgSN7BXPbFxc6JaX'; // Tu Public Key
+        const SERVICE_ID = 'service_c7oy6sl';   // Tu Service ID
+        const TEMPLATE_ID = 'template_m1zlf28'; // Tu Template ID
+
+        // Inicializar EmailJS
+        emailjs.init(PUBLIC_KEY);
+
+        // --- 1. LÓGICA BOTÓN "NO" (SE MUEVE) ---
+        const btnNo = document.getElementById('btn-no');
+        const phrases = ["¿Segura?", "¡No puedes!", "¡Piénsalo!", "¡Di que sí!", "¡Error!"];
+        
+        const moveBtn = (e) => {
+            e.preventDefault();
+            const maxX = window.innerWidth - btnNo.offsetWidth - 20;
+            const maxY = window.innerHeight - btnNo.offsetHeight - 20;
+            
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+            
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+            
+            btnNo.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+        }
+        
+        btnNo.addEventListener('touchstart', moveBtn); // iPhone
+        btnNo.addEventListener('mouseover', moveBtn);  // PC
+
+        // --- 2. LÓGICA BOTÓN "SÍ" ---
+        document.getElementById('btn-si').addEventListener('click', () => {
+            
+            // A. Confeti
+            const duration = 3000;
+            const end = Date.now() + duration;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff3366', '#ffffff'] });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff3366', '#ffffff'] });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            })();
+
+            // B. Enviar Correo con TU MENSAJE
+            // Asegúrate de que en EmailJS la plantilla tenga {{message}}
+            const mensajeRomantico = "Mi amor, has aceptado la invitación para mañana, un día bonito y hermoso donde la pasaremos juntos. Te amo mucho mi amor, eres lo mejor de mi vida.";
+            
+            emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+                to_name: "Mi Amor",
+                message: mensajeRomantico, 
+            }).then(() => console.log("Correo enviado")).catch(err => console.log(err));
+
+            // C. Mostrar Alerta Bonita
+            Swal.fire({
+                title: '¡Te Amo! ❤️',
+                html: `
+                    <div style="font-size: 1.1rem; color: #555; line-height: 1.5;">
+                        ${mensajeRomantico}
+                        <br><br>
+                        <strong>¡Nos vemos mañana!</strong>
+                    </div>
+                `,
+                imageUrl: 'https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif',
+                imageWidth: 250,
+                imageHeight: 200,
+                imageAlt: 'Amor',
+                confirmButtonColor: '#ff3366',
+                confirmButtonText: '¡Qué emoción! 😍',
+                background: 'rgba(255,255,255,0.95)'
+            });
+        });
+
+        // Crear corazones de fondo
+        const container = document.getElementById('hearts-container');
+        for(let i=0; i<15; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            container.appendChild(heart);
+        }
+    </script>
+</body>
+</html>
